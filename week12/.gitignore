@@ -1,0 +1,9 @@
+.pixi/
+.cache/
+fastq
+fasta
+gtf
+bw
+bam/
+counts/
+salmon_index/

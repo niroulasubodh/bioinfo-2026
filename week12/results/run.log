@@ -1,0 +1,26 @@
+salmon index -t fasta/chr22.transcripts.fa -i salmon_index -p 4 --keepDuplicates
+touch salmon_index/.complete
+indexed 4506 references (k=31, m=19)
+salmon quant -i salmon_index -l A -r fastq/HBR_1_R1.fq -p 4 --fldMean 250 --fldSD 25 -o counts/HBR_1
+salmon quant -i salmon_index -l A -r fastq/HBR_2_R1.fq -p 4 --fldMean 250 --fldSD 25 -o counts/HBR_2
+salmon quant -i salmon_index -l A -r fastq/HBR_3_R1.fq -p 4 --fldMean 250 --fldSD 25 -o counts/HBR_3
+salmon quant -i salmon_index -l A -r fastq/UHR_1_R1.fq -p 4 --fldMean 250 --fldSD 25 -o counts/UHR_1
+salmon quant -i salmon_index -l A -r fastq/UHR_2_R1.fq -p 4 --fldMean 250 --fldSD 25 -o counts/UHR_2
+2026-11-15T23:08:59.969569Z  WARN salmon_align::rad: low mapping rate (29.4%): verify the reference matches the sample and that adapter/quality trimming was applied
+salmon quant -i salmon_index -l A -r fastq/UHR_3_R1.fq -p 4 --fldMean 250 --fldSD 25 -o counts/UHR_3
+Rscript src/combine_transcript_counts.r
+# Loading sample design from: design.csv
+# Loading transcript annotations from: gtf/chr22.gtf
+# Loading estimated counts from: counts/HBR_1/quant.sf
+# Loading estimated counts from: counts/HBR_2/quant.sf
+# Loading estimated counts from: counts/HBR_3/quant.sf
+# Loading estimated counts from: counts/UHR_1/quant.sf
+# Loading estimated counts from: counts/UHR_2/quant.sf
+# Loading estimated counts from: counts/UHR_3/quant.sf
+# Saving transcript count matrix to: results/transcript_counts.csv
+# Completed: 4506 transcripts, 6 samples
+Rscript src/transcripts_as_genes.r
+# Loading transcript counts from: results/transcript_counts.csv
+# Summing transcript counts by gene ID
+# Saving gene count matrix to: results/transcripts_as_genes.csv
+# Completed: 1371 genes; sample totals preserved
