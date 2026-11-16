@@ -1,13 +1,16 @@
-# RNA-Seq Analysis with the HiSat2 aligner
+# RNA-Seq Analysis with the Salmon aligner
 
 # The location for the data
 DATA_URL=http://data.biostarhandbook.com/data/rnaseq-tutorial-2026.tar.gz
 
 # The reference genome file
-FASTA=fasta/chr22.genome.fa
+FASTA=fasta/chr22.transcripts.fa
+
+# The directory for the index
+FASTA_IDX_DIR = fasta/chr22.salmon
 
 # The index file sentinel
-FASTA_IDX = ${FASTA}.1.ht2
+FASTA_IDX = ${FASTA_IDX_DIR}/index.ctab
 
 # The annotation file
 GTF=gtf/chr22.gtf
@@ -18,23 +21,15 @@ SAMPLE = HBR_1
 # The path to the read file
 R1=fastq/${SAMPLE}_R1.fq
 
-# Output alignment file
-BAM = bam/${SAMPLE}.bam
+# Countdir files as text
+COUNT_DIR = counts/${SAMPLE}
 
-# Output coverage file
-BW  = bw/${SAMPLE}.bw
-
-# Count files as text
-COUNT = counts/${SAMPLE}.txt
+# Salmon counts file
+COUNTS = ${COUNT_DIR}/quant.sf
 
 # Design file
 DESIGN = design.csv
 
-# Current directory
-DIR = $(shell pwd)
-
-# Netcat command to send commands to IGV
-NC = nc localhost 60151
 
 # The design file
 DESIGN = design.csv
@@ -50,8 +45,6 @@ help:
 	@echo "# SAMPLE=${SAMPLE}"
 	@echo "# FASTA=${FASTA}"
 	@echo "# R1=${R1}"
-	@echo "# BAM=${BAM}"
-	@echo "# BW=${BW}"
 	@echo "# COUNT=${COUNT}"
 	@echo "# "
 	@echo "# make data"
@@ -72,50 +65,27 @@ data: ${FASTA} ${GTF} ${R1}
 
 # The index file
 ${FASTA_IDX}: ${FASTA}
-	hisat2-build ${FASTA} ${FASTA}
+	salmon index --transcripts ${FASTA} --index ${FASTA_IDX_DIR}
 
 # Index the genome.
 index: ${FASTA_IDX}
 	ls -lh ${FASTA_IDX}
 
-# The rules to generate the BAM file
-${BAM}: ${FASTA_IDX} ${R1}
-	mkdir -p $(dir ${BAM})
-	hisat2 --threads 4 --sensitive -x ${FASTA} -U ${R1} | \
-		samtools sort --write-index -o ${BAM}
+${COUNTS}: ${FASTA_IDX} ${R1}
+	mkdir -p $(dir ${COUNT_DIR})
+	salmon quant --index ${FASTA_IDX_DIR} --libType A -r ${R1} --output ${COUNT_DIR}
 
-# The rules to generate the bigwig file
-${BW}: ${BAM}
-	mkdir -p $(dir ${BW})
-	bamCoverage --binSize 1 -b ${BAM} -o ${BW}
-
-align: ${BAM} ${BW}
-	ls -lh ${BAM}
-	ls -lh ${BW}
-
-${COUNT}: ${BW}
-	mkdir -p $(dir ${COUNT})
-	featureCounts -a ${GTF} -s 2 -o ${COUNT} ${BAM}
-
-counts: ${COUNT}
-	ls -lh ${COUNT}
+counts: ${COUNTS}
+	ls -lh ${COUNTS}
 
 all: counts
 
-# Visualize with IGV 
-igv: 
-	echo "new" | ${NC}
-	echo "genome ${DIR}/$(FASTA)" | ${NC}
-	echo "load ${DIR}/$(GTF)" | ${NC}
-	# Loads up the coverage files for each sample.
-	cat $(DESIGN) | $(PARALLEL) 'echo "load ${DIR}/bw/{sample}.bw" | ${NC}'
-	
 # Generate all counts for every sample
 batch:
 	# Ensure that the index is built before running the alignments.
 	make index
 	
-	# Run the alignments for each sample.
+	# Run the quantifications for each sample.
 	cat $(DESIGN) | $(PARALLEL) make SAMPLE={sample} all
 	
 

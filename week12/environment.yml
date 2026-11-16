@@ -1,0 +1,24 @@
+# RNA-seq count-matrix environment, based on BMMB_825/stats/pixi.toml.
+name: stats
+
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  # R and packages from the existing stats environment.
+  - r-base>=4.5.3,<4.6
+  - bioconductor-tximport>=1.38.2,<2
+  - r-optparse>=1.8.2,<2
+
+  # Supports tximport when importing Salmon inferential replicates.
+  - r-jsonlite
+
+  # Transcript quantification, matching the existing stats environment.
+  - salmon>=2.11.0,<3
+
+  # Downloading data and running the Makefile for all samples.
+  - make>=4.4
+  - parallel
+  - curl
+  - tar
