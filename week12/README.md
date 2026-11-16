@@ -46,23 +46,23 @@ The scripts save the following outputs:
 **Count matrices have gene names associated with each row.**
 ```
 # Visualize top gene counts
-$ cat results/gene_counts.tsv | head
-gene    HBR_1   HBR_2   HBR_3   UHR_1   UHR_2   UHR_3
-U2      0       0       0       0       0       0
-CU459211.1      0       0       0       0       0       0
-CU104787.1      0       0       0       0       0       0
-BAGE5   0       0       0       0       0       0
-ACTR3BP6        0       0       0       0       0       0
-5_8S_rRNA       0       0       0       0       0       0
-AC137488.1      0       0       0       0       0       0
-AC137488.2      0       0       0       0       0       0
-CU013544.1      0       0       0       0       0       0
+cat results/gene_counts.tsv | head
+transcript_id   gene    HBR_1   HBR_2   HBR_3   UHR_1   UHR_2   UHR_3
+ENST00000615943.1       U2      0       0       0       0       0       0
+ENST00000618365.1       CU459211.1      0       0       0       0       0       0
+ENST00000623473.1       CU104787.1      0       0       0       0       0       0
+ENST00000624155.1       BAGE5   0       0       0       0       0       0
+ENST00000422332.1       ACTR3BP6        0       0       0       0       0       0
+ENST00000612732.1       5_8S_rRNA       0       0       0       0       0       0
+ENST00000614148.1       AC137488.1      0       0       0       0       0       0
+ENST00000614087.1       AC137488.2      0       0       0       0       0       0
+ENST00000621672.1       CU013544.1      0       0       0       0       0       0
 ```
 **The RPL gene counts are consistent with the results visualized in Week 11: RPL3 is highly expressed in all samples, with relatively higher expression in UHR.**
 
 ```
 # Look RPL gene
-$ awk -F '\t' 'NR == 1 || $1 == "RPL3"' results/gene_counts.tsv
+$ awk -F '\t' 'NR == 1 || $2 == "RPL3"' results/gene_counts.tsv | cut -f2-
 gene    HBR_1   HBR_2   HBR_3   UHR_1   UHR_2   UHR_3
 RPL3    653.999 753.999 717.001 4008.999        2393    3036
 ```

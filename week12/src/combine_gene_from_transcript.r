@@ -61,14 +61,17 @@ if (all(unmapped)) stop("No transcripts mapped to common gene names.")
 message("# Summing mapped transcript counts by common gene name")
 gene_counts <- rowsum(as.matrix(values[!unmapped, , drop = FALSE]),
                       group = gene[!unmapped], reorder = FALSE)
-output <- data.frame(gene = rownames(gene_counts), gene_counts, check.names = FALSE)
+transcript_ids <- tapply(counts$transcript[!unmapped], gene[!unmapped],
+                         function(x) paste(unique(x), collapse = ";"))
+output <- data.frame(transcript_id = unname(transcript_ids[rownames(gene_counts)]), gene = rownames(gene_counts),
+                     gene_counts, check.names = FALSE)
 message("# Saving gene counts to: ", OUTPUT_FILE)
 dir.create(dirname(OUTPUT_FILE), recursive = TRUE, showWarnings = FALSE)
 write.table(output, OUTPUT_FILE, sep = "\t", quote = FALSE, row.names = FALSE)
 
 message("# Verifying saved gene counts against independent transcript sums")
 saved <- read.delim(OUTPUT_FILE, check.names = FALSE, stringsAsFactors = FALSE)
-stopifnot(identical(names(saved), c("gene", samples)))
+stopifnot(identical(names(saved), c("transcript_id", "gene", samples)))
 for (sample in samples) {
     expected <- tapply(counts[[sample]][!unmapped], gene[!unmapped], sum)
     stopifnot(isTRUE(all.equal(saved[[sample]], as.numeric(expected[saved$gene]),
