@@ -111,4 +111,10 @@ FDR_actual      0.072      0.147
 # Only deseq2.csv : 20
 ```
 
-****
+**Do ```edgeR``` and ```DESeq2``` produce the same results?**
+No, ```edgeR``` and ```DESeq2``` produce different results. 
+
+**Which method seems to be more accurate?**
+DESeq2 produce ```10``` more true positive than edgeR. However, edgeR also produce ```9``` more false positive. edgeR has more precision than DESeq2. 
+
+**If you rerun the simulation, do you get the same results?** No.
