@@ -18,3 +18,4 @@ This repository contains assignments from the Fall 2026 Applied Bioinformatics c
  10. [Week10](https://github.com/niroulasubodh/bioinfo-2026/tree/main/week10)
  11. [Week11](https://github.com/niroulasubodh/bioinfo-2026/tree/main/week11)
  12. [Week12](https://github.com/niroulasubodh/bioinfo-2026/tree/main/week12)
+ 13. [Week13](https://github.com/niroulasubodh/bioinfo-2026/tree/main/week13)
