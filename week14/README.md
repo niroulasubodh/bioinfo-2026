@@ -5,7 +5,6 @@ This workflow downloads a design file and raw gene-count matrix, performs differ
 ## Reproduce the results
 
 ```bash
-make install
 make all
 ```
 
