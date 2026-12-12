@@ -37,7 +37,7 @@ plots: results/deseq2.rds src/plots.R
 clean:
 	rm -f csv/design.csv csv/gene_counts.csv csv/design.csv.tmp csv/gene_counts.csv.tmp
 	rm -f results/deseq2.rds results/deseq2_results.csv results/normalized_counts.csv results/vst_counts.csv results/sessionInfo.txt
-	rm -f plots/pca.pdf plots/sample_distance_heatmap.pdf plots/top_variable_genes_heatmap.pdf
+	rm -f plots/pca.png plots/sample_distance_heatmap.png plots/top_variable_genes_heatmap.png
 
 install:
 	$(RSCRIPT) -e 'if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager", repos = "https://cloud.r-project.org"); BiocManager::install(c("DESeq2", "ggplot2", "pheatmap"), ask = FALSE, update = FALSE)'
