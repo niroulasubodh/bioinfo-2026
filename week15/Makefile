@@ -1,5 +1,6 @@
 # Install dependencies once with: make install
 # Run the complete workflow with: make
+# Remove downloaded data, generated results, and plots: make clean
 # Override thresholds with: make FDR=0.05 LFC=1
 # Analysis targets rerun deliberately so changed parameters take effect.
 .DEFAULT_GOAL := all
@@ -11,8 +12,14 @@ COUNTS_URL ?= https://data.biostarhandbook.com/data/gene_counts.airway.2026.csv
 FDR ?= 0.05
 LFC ?= 1
 
-.PHONY: all install download de enrichment plots
+.PHONY: all install download de enrichment plots de-plots enrichment-plots clean
 all: plots
+	@for plot in pca volcano go_bp_all go_bp_up go_bp_down; do \
+		for format in png pdf; do \
+			test -s "plots/$$plot.$$format" || { echo "Missing plot: plots/$$plot.$$format" >&2; exit 1; }; \
+		done; \
+	done
+	@echo "Analysis complete. Plots are in plots/ (PNG and PDF)."
 
 install:
 	$(RSCRIPT) src/install.R
@@ -35,5 +42,15 @@ de: download
 enrichment: de
 	$(RSCRIPT) src/enrichment.R results
 
-plots: enrichment
-	$(RSCRIPT) src/plots.R results
+# Generate diagnostic plots before enrichment, so an enrichment error does not
+# prevent the PCA and volcano plots from being saved.
+plots: de-plots enrichment-plots
+
+de-plots: de
+	$(RSCRIPT) src/plots.R results de
+
+enrichment-plots: enrichment
+	$(RSCRIPT) src/plots.R results enrichment
+
+clean:
+	rm -rf results plots data
