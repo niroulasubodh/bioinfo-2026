@@ -61,7 +61,7 @@ To regenerate only figures from existing `results/de.rds` and `results/enrichmen
 Rscript src/plots.R results
 ```
 
-For a complete fresh run, use `make clean` followed by `make all`. Package and annotation versions can affect results; the workflow saves R session information in `results/de_session_info.txt` and `results/enrichment_session_info.txt`. Package versions are recorded, but are not pinned by the installer.
+For a complete fresh run, use `make clean` followed by `make all`. Package and annotation versions can affect results; the workflow saves R session information in `results/de_session_info.txt` and `results/enrichment_session_info.txt`. 
 
 
 ## Output files
