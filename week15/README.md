@@ -6,7 +6,7 @@ This project compares dexamethasone-treated (Dex) human airway cells with untrea
 
 ### Differential expression
 
-The script [src/differential_expression.R](src/differential_expression.R) validates sample names and integer counts, then retains genes with at least 10 counts in at least four samples. DESeq2 normalizes counts and fits the paired design `~ celltype + group`, accounting for differences between cell types when comparing Dex with Ctrl.
+DESeq2 normalizes counts and fits the paired design `~ celltype + group`, accounting for differences between cell types when comparing Dex with Ctrl.
 
 The contrast is **Dex versus Ctrl**: positive log2 fold changes indicate higher expression in Dex. Genes are selected using both:
 
@@ -16,8 +16,6 @@ The contrast is **Dex versus Ctrl**: positive log2 fold changes indicate higher 
 The fold-change threshold is applied after DESeq2 testing. Genes without an adjusted p-value are excluded from the DE list and enrichment background. The DESeq2 summary reports significance based on adjusted p-values alone. 
 
 ### Functional enrichment
-
-The script [src/enrichment.R](src/enrichment.R) removes Ensembl version suffixes and maps genes to Entrez IDs using `org.Hs.eg.db`. Unmapped genes are excluded and mapped Entrez IDs are deduplicated.
 
 `clusterProfiler::enrichGO` performs GO BP overrepresentation tests separately for all DE genes, upregulated DE genes, and downregulated DE genes. The supplied background consists of mapped genes with a nonmissing DESeq2 adjusted p-value, rather than the entire human genome. GO testing uses the annotated portion of this background and considers gene sets containing 10–500 background genes. BH correction is applied separately within each of the three analyses; terms with adjusted p-value < 0.05 are considered significant.
 
